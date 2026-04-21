@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Your todos{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>Your todos</h1>
+
+    <form method="post" action="{{ url_for('todos.create_todo') }}" class="new-todo">
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.title(class_="input", placeholder="What needs doing?", autofocus=true) }}
+      </div>
+      <div class="field">
+        {{ form.description(class_="input", rows=2, placeholder="Optional details") }}
+      </div>
+      {{ form.submit(class_="btn btn-primary", value="Add") }}
+    </form>
+
+    <nav class="filters">
+      <a href="{{ url_for('todos.list_todos', status='all') }}"
+         class="{% if status == 'all' %}active{% endif %}">All</a>
+      <a href="{{ url_for('todos.list_todos', status='active') }}"
+         class="{% if status == 'active' %}active{% endif %}">Active</a>
+      <a href="{{ url_for('todos.list_todos', status='completed') }}"
+         class="{% if status == 'completed' %}active{% endif %}">Completed</a>
+    </nav>
+
+    {% if todos %}
+      <ul class="todo-list">
+        {% for todo in todos %}
+          <li class="todo {% if todo.completed %}done{% endif %}">
+            <form method="post" action="{{ url_for('todos.toggle_todo', todo_id=todo.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit"
+                      class="toggle"
+                      aria-label="{% if todo.completed %}Mark incomplete{% else %}Mark complete{% endif %}">
+                {% if todo.completed %}&#10003;{% else %}&#9675;{% endif %}
+              </button>
+            </form>
+            <div class="todo-body">
+              <strong>{{ todo.title }}</strong>
+              {% if todo.description %}<p class="muted">{{ todo.description }}</p>{% endif %}
+              <small class="muted">Added {{ todo.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</small>
+            </div>
+            <div class="todo-actions">
+              <a class="btn btn-link" href="{{ url_for('todos.edit_todo', todo_id=todo.id) }}">Edit</a>
+              <form method="post"
+                    action="{{ url_for('todos.delete_todo', todo_id=todo.id) }}"
+                    class="inline"
+                    onsubmit="return confirm('Delete this todo?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link danger">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Nothing here yet. Add your first todo above.</p>
+    {% endif %}
+  </section>
+{% endblock %}

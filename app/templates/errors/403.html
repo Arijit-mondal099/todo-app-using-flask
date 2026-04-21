@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Forbidden{% endblock %}
+{% block content %}
+  <section class="card narrow">
+    <h1>403 &middot; Forbidden</h1>
+    <p>You don't have access to that.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Go home</a>
+  </section>
+{% endblock %}
